@@ -1075,4 +1075,3 @@ deferredPrompt = null;
 
     // Create a new snowflake every 150ms
     setInterval(createSnowflake, 150);
-});
