@@ -48,6 +48,32 @@
       justify-content: center;
     }
 
+    .desktop-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      width: 100%;
+      height: 100%;
+    }
+
+    .desk-nav-btn {
+      display: none;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(255,255,255,.08);
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: background .2s ease, transform .15s ease, opacity .2s ease;
+    }
+    .desk-nav-btn:hover { background: rgba(255,255,255,.18); transform: scale(1.06); }
+    .desk-nav-btn:disabled { opacity: .25; cursor: not-allowed; transform: none; }
+
     .wrap-shell {
       position: relative;
       width: 100%;
@@ -60,9 +86,11 @@
       flex-direction: column;
     }
 
-    @media (min-width: 601px) {
+    @media (min-width: 680px) {
+      .desk-nav-btn { display: grid; place-items: center; }
       .wrap-shell {
-        height: min(92dvh, 780px);
+        width: 420px;
+        height: min(90dvh, 760px);
         border: 1px solid rgba(255,255,255,.14);
         border-radius: 28px;
         box-shadow: 0 28px 80px rgba(0,0,0,.65);
@@ -112,19 +140,6 @@
       background: linear-gradient(135deg, var(--primary-light), var(--accent));
       box-shadow: 0 0 12px var(--primary-light);
     }
-    .pause-badge {
-      display: none;
-      align-items: center;
-      gap: 5px;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 99px;
-      background: rgba(0,0,0,.45);
-      border: 1px solid rgba(255,255,255,.22);
-      color: #fff;
-    }
-    .wrap-shell.paused .pause-badge { display: inline-flex; }
 
     .top-actions { display: flex; gap: 8px; }
     .icon-btn {
@@ -137,7 +152,9 @@
       display: grid; place-items: center;
       font-size: 13px;
       text-decoration: none;
+      transition: background .15s ease, transform .15s ease;
     }
+    .icon-btn:hover { background: rgba(255,255,255,.16); }
     .icon-btn:active { transform: scale(.94); }
 
     /* Slides */
@@ -273,7 +290,7 @@
       border-radius: 20px;
       padding: 16px 18px;
       text-align: left;
-      margin: 12px 0 16px;
+      margin: 12px 0 14px;
     }
     .summary-row {
       display: flex;
@@ -286,6 +303,13 @@
     .summary-row:last-child { border-bottom: none; }
     .summary-row span:first-child { color: var(--muted); }
     .summary-row strong { color: #fff; font-weight: 800; }
+
+    .share-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      width: 100%;
+    }
 
     /* Bottom controls */
     .bottom-bar {
@@ -319,12 +343,22 @@
       color: #fff;
       box-shadow: 0 8px 24px rgba(108,43,217,.45);
     }
+    .btn-whatsapp {
+      background: linear-gradient(135deg, #16a34a, #22c55e);
+      color: #fff;
+      box-shadow: 0 8px 22px rgba(34,197,94,.32);
+    }
     .btn-secondary {
       background: rgba(255,255,255,.1);
       color: #fff;
       border: 1px solid rgba(255,255,255,.15);
       flex: 0 0 auto;
       padding: 12px 15px;
+    }
+    .btn-ghost {
+      background: rgba(255,255,255,.08);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,.16);
     }
     .btn:disabled { opacity: .35; cursor: not-allowed; }
 
@@ -351,130 +385,140 @@
   </style>
 </head>
 <body>
-  <div class="wrap-shell" id="wrap-shell">
-    <div class="progress-row" id="progress-row"></div>
+  <div class="desktop-stage">
+    <button class="desk-nav-btn" id="desk-prev" aria-label="Previous slide"><i class="fa fa-chevron-left"></i></button>
 
-    <div class="top-bar">
-      <div class="brand">
-        <span class="brand-dot"></span>
-        <span>LEARNY.STUDY <span style="opacity:.6">WRAP</span></span>
-        <span class="pause-badge" id="pause-badge"><i class="fa fa-pause"></i> Paused</span>
+    <div class="wrap-shell" id="wrap-shell">
+      <div class="progress-row" id="progress-row"></div>
+
+      <div class="top-bar">
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <span>LEARNY.STUDY <span style="opacity:.6">WRAP</span></span>
+        </div>
+        <div class="top-actions">
+          <button class="icon-btn" id="btn-toggle-play" title="Pause / Resume"><i class="fa fa-pause"></i></button>
+          <button class="icon-btn" id="btn-download-top" title="Save Status Image"><i class="fa fa-download"></i></button>
+          <a class="icon-btn" href="index.html" title="Back to Dashboard"><i class="fa fa-times"></i></a>
+        </div>
       </div>
-      <div class="top-actions">
-        <button class="icon-btn" id="btn-toggle-play" title="Pause / Resume"><i class="fa fa-pause"></i></button>
-        <button class="icon-btn" id="btn-download-top" title="Save Status Image"><i class="fa fa-download"></i></button>
-        <a class="icon-btn" href="index.html" title="Back to Dashboard"><i class="fa fa-times"></i></a>
+
+      <div class="slides" id="slides">
+        <div class="tap-zones">
+          <div class="tap-left" id="tap-left" aria-label="Previous slide"></div>
+          <div class="tap-right" id="tap-right" aria-label="Next slide"></div>
+        </div>
+
+        <!-- Slide 1: Intro -->
+        <section class="slide active" data-slide="0">
+          <span class="pill"><i class="fa fa-sparkles"></i> 2026 Study Wrap</span>
+          <img id="wrap-avatar" class="avatar" src="" alt="Profile" />
+          <h1 id="wrap-intro-title">Ready for your Wrap?</h1>
+          <p class="sub" id="wrap-intro-sub">Hold anywhere to pause • Tap sides to skip</p>
+        </section>
+
+        <!-- Slide 2: Total Hours -->
+        <section class="slide" data-slide="1">
+          <span class="pill"><i class="fa fa-clock"></i> Time Invested</span>
+          <h2>You showed up for yourself</h2>
+          <div class="big-stat" id="wrap-total-hours">0.0</div>
+          <div class="stat-unit">HOURS LOGGED</div>
+          <p class="sub" id="wrap-hours-msg">Every minute counted toward your goals.</p>
+          <div class="stat-grid">
+            <div class="mini-card">
+              <div class="mini-val" id="wrap-active-days">0</div>
+              <div class="mini-lbl">Study Days</div>
+            </div>
+            <div class="mini-card">
+              <div class="mini-val" id="wrap-avg-hours">0.0h</div>
+              <div class="mini-lbl">Avg / Day</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 3: Peak Day & Streak -->
+        <section class="slide" data-slide="2">
+          <span class="pill"><i class="fa fa-fire"></i> Consistency</span>
+          <h2>Your Streak & Peak Day</h2>
+          <div class="big-stat" id="wrap-streak">0</div>
+          <div class="stat-unit">DAY STREAK</div>
+          <div class="stat-grid">
+            <div class="mini-card">
+              <div class="mini-val" id="wrap-best-hours">0.0h</div>
+              <div class="mini-lbl">Best Day Hours</div>
+            </div>
+            <div class="mini-card">
+              <div class="mini-val" id="wrap-best-date">—</div>
+              <div class="mini-lbl">Peak Date</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 4: Pomodoro & Tasks -->
+        <section class="slide" data-slide="3">
+          <span class="pill"><i class="fa fa-bullseye"></i> Deep Focus</span>
+          <h2>Execution Mode</h2>
+          <div class="big-stat" id="wrap-pomo-count">0</div>
+          <div class="stat-unit">FOCUS SESSIONS</div>
+          <div class="stat-grid">
+            <div class="mini-card">
+              <div class="mini-val" id="wrap-pomo-mins">0m</div>
+              <div class="mini-lbl">Pomodoro Time</div>
+            </div>
+            <div class="mini-card">
+              <div class="mini-val" id="wrap-tasks-done">0</div>
+              <div class="mini-lbl">Tasks Done</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 5: Persona & Marks -->
+        <section class="slide" data-slide="4">
+          <span class="pill"><i class="fa fa-trophy"></i> Your Learner Vibe</span>
+          <h1 id="wrap-persona">Rising Scholar</h1>
+          <p class="sub" id="wrap-persona-desc">You stayed steady and kept building momentum.</p>
+          <div class="stat-grid">
+            <div class="mini-card">
+              <div class="mini-val" id="wrap-top-subject">—</div>
+              <div class="mini-lbl">Top Subject</div>
+            </div>
+            <div class="mini-card">
+              <div class="mini-val" id="wrap-avg-mark">—</div>
+              <div class="mini-lbl">Avg Mark</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 6: Shareable Card -->
+        <section class="slide" data-slide="5">
+          <span class="pill"><i class="fa fa-share-nodes"></i> Share to Status</span>
+          <h2 id="wrap-share-title">My Learny Wrap</h2>
+          <div class="summary-box">
+            <div class="summary-row"><span>Student</span><strong id="sum-name">User</strong></div>
+            <div class="summary-row"><span>Total Hours</span><strong id="sum-hours">0.0h</strong></div>
+            <div class="summary-row"><span>Study Streak</span><strong id="sum-streak">0 days</strong></div>
+            <div class="summary-row"><span>Focus Sessions</span><strong id="sum-pomo">0</strong></div>
+            <div class="summary-row"><span>Tasks Completed</span><strong id="sum-tasks">0</strong></div>
+            <div class="summary-row"><span>Vibe</span><strong id="sum-persona">Rising Scholar</strong></div>
+          </div>
+          <div class="share-actions">
+            <button class="btn btn-whatsapp" id="btn-share-whatsapp">
+              <i class="fab fa-whatsapp"></i> Share WhatsApp Status
+            </button>
+            <button class="btn btn-ghost" id="btn-download-card">
+              <i class="fa fa-image"></i> Download Status Card PNG
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <div class="bottom-bar">
+        <button class="btn btn-secondary" id="btn-prev"><i class="fa fa-chevron-left"></i></button>
+        <button class="btn btn-primary" id="btn-next">Next <i class="fa fa-chevron-right"></i></button>
       </div>
     </div>
 
-    <div class="slides" id="slides">
-      <div class="tap-zones">
-        <div class="tap-left" id="tap-left" aria-label="Previous slide"></div>
-        <div class="tap-right" id="tap-right" aria-label="Next slide"></div>
-      </div>
-
-      <!-- Slide 1: Intro -->
-      <section class="slide active" data-slide="0">
-        <span class="pill"><i class="fa fa-sparkles"></i> 2026 Study Wrap</span>
-        <img id="wrap-avatar" class="avatar" src="" alt="Profile" />
-        <h1 id="wrap-intro-title">Ready for your Wrap?</h1>
-        <p class="sub" id="wrap-intro-sub">Hold anywhere to pause • Tap sides to skip</p>
-      </section>
-
-      <!-- Slide 2: Total Hours -->
-      <section class="slide" data-slide="1">
-        <span class="pill"><i class="fa fa-clock"></i> Time Invested</span>
-        <h2>You showed up for yourself</h2>
-        <div class="big-stat" id="wrap-total-hours">0.0</div>
-        <div class="stat-unit">HOURS LOGGED</div>
-        <p class="sub" id="wrap-hours-msg">Every minute counted toward your goals.</p>
-        <div class="stat-grid">
-          <div class="mini-card">
-            <div class="mini-val" id="wrap-active-days">0</div>
-            <div class="mini-lbl">Study Days</div>
-          </div>
-          <div class="mini-card">
-            <div class="mini-val" id="wrap-avg-hours">0.0h</div>
-            <div class="mini-lbl">Avg / Day</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Slide 3: Peak Day & Streak -->
-      <section class="slide" data-slide="2">
-        <span class="pill"><i class="fa fa-fire"></i> Consistency</span>
-        <h2>Your Streak & Peak Day</h2>
-        <div class="big-stat" id="wrap-streak">0</div>
-        <div class="stat-unit">DAY STREAK</div>
-        <div class="stat-grid">
-          <div class="mini-card">
-            <div class="mini-val" id="wrap-best-hours">0.0h</div>
-            <div class="mini-lbl">Best Day Hours</div>
-          </div>
-          <div class="mini-card">
-            <div class="mini-val" id="wrap-best-date">—</div>
-            <div class="mini-lbl">Peak Date</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Slide 4: Pomodoro & Tasks -->
-      <section class="slide" data-slide="3">
-        <span class="pill"><i class="fa fa-bullseye"></i> Deep Focus</span>
-        <h2>Execution Mode</h2>
-        <div class="big-stat" id="wrap-pomo-count">0</div>
-        <div class="stat-unit">FOCUS SESSIONS</div>
-        <div class="stat-grid">
-          <div class="mini-card">
-            <div class="mini-val" id="wrap-pomo-mins">0m</div>
-            <div class="mini-lbl">Pomodoro Time</div>
-          </div>
-          <div class="mini-card">
-            <div class="mini-val" id="wrap-tasks-done">0</div>
-            <div class="mini-lbl">Tasks Done</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Slide 5: Persona & Marks -->
-      <section class="slide" data-slide="4">
-        <span class="pill"><i class="fa fa-trophy"></i> Your Learner Vibe</span>
-        <h1 id="wrap-persona">Rising Scholar</h1>
-        <p class="sub" id="wrap-persona-desc">You stayed steady and kept building momentum.</p>
-        <div class="stat-grid">
-          <div class="mini-card">
-            <div class="mini-val" id="wrap-top-subject">—</div>
-            <div class="mini-lbl">Top Subject</div>
-          </div>
-          <div class="mini-card">
-            <div class="mini-val" id="wrap-avg-mark">—</div>
-            <div class="mini-lbl">Avg Mark</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Slide 6: Shareable Card -->
-      <section class="slide" data-slide="5">
-        <span class="pill"><i class="fa fa-share-nodes"></i> Share to Status</span>
-        <h2 id="wrap-share-title">My Learny Wrap</h2>
-        <div class="summary-box">
-          <div class="summary-row"><span>Student</span><strong id="sum-name">User</strong></div>
-          <div class="summary-row"><span>Total Hours</span><strong id="sum-hours">0.0h</strong></div>
-          <div class="summary-row"><span>Study Streak</span><strong id="sum-streak">0 days</strong></div>
-          <div class="summary-row"><span>Focus Sessions</span><strong id="sum-pomo">0</strong></div>
-          <div class="summary-row"><span>Tasks Completed</span><strong id="sum-tasks">0</strong></div>
-          <div class="summary-row"><span>Vibe</span><strong id="sum-persona">Rising Scholar</strong></div>
-        </div>
-        <button class="btn btn-primary" style="width:100%;flex:none" id="btn-download-card">
-          <i class="fa fa-image"></i> Download WhatsApp Status Card
-        </button>
-      </section>
-    </div>
-
-    <div class="bottom-bar">
-      <button class="btn btn-secondary" id="btn-prev"><i class="fa fa-chevron-left"></i></button>
-      <button class="btn btn-primary" id="btn-next">Next <i class="fa fa-chevron-right"></i></button>
-    </div>
+    <button class="desk-nav-btn" id="desk-next" aria-label="Next slide"><i class="fa fa-chevron-right"></i></button>
   </div>
 
   <canvas id="export-canvas" width="1080" height="1920"></canvas>
@@ -591,7 +635,6 @@
 
     // WhatsApp Status Playback Engine
     const SLIDE_DURATION = 5500;
-    const shell = document.getElementById('wrap-shell');
     const slides = [...document.querySelectorAll('.slide')];
     const progressRow = document.getElementById('progress-row');
     progressRow.innerHTML = slides.map(() => `<div class="progress-seg"><div class="progress-fill"></div></div>`).join('');
@@ -599,6 +642,8 @@
 
     const btnPrev = document.getElementById('btn-prev');
     const btnNext = document.getElementById('btn-next');
+    const deskPrev = document.getElementById('desk-prev');
+    const deskNext = document.getElementById('desk-next');
     const btnTogglePlay = document.getElementById('btn-toggle-play');
 
     let current = 0;
@@ -608,8 +653,6 @@
     let lastTick = performance.now();
 
     function syncPauseUI() {
-      const pausedState = isPaused || isHolding;
-      shell.classList.toggle('paused', pausedState);
       btnTogglePlay.innerHTML = isPaused ? '<i class="fa fa-play"></i>' : '<i class="fa fa-pause"></i>';
     }
 
@@ -626,6 +669,8 @@
       progress = 0;
       slides.forEach((s, i) => s.classList.toggle('active', i === current));
       btnPrev.disabled = current === 0;
+      deskPrev.disabled = current === 0;
+      deskNext.disabled = current === slides.length - 1;
       btnNext.innerHTML = current === slides.length - 1
         ? '<i class="fa fa-rotate-right"></i> Replay'
         : 'Next <i class="fa fa-chevron-right"></i>';
@@ -654,7 +699,7 @@
       requestAnimationFrame(loop);
     }
 
-    // Hold-to-pause (touch & mouse) + tap left/right + swipe
+    // Silent hold-to-pause (touch & mouse) + tap left/right + swipe
     const slidesEl = document.getElementById('slides');
     let holdStartX = 0;
     let holdStartTime = 0;
@@ -665,7 +710,6 @@
       holdStartX = x;
       holdStartTime = performance.now();
       movedDuringHold = false;
-      syncPauseUI();
     }
 
     function moveHold(x) {
@@ -678,7 +722,6 @@
       const elapsed = performance.now() - holdStartTime;
       const dx = holdStartX - endX;
       isHolding = false;
-      syncPauseUI();
 
       if (Math.abs(dx) > 45) {
         if (dx > 0 && current < slides.length - 1) goToSlide(current + 1, false);
@@ -698,7 +741,7 @@
 
     document.getElementById('tap-left').addEventListener('pointerup', e => endHold(e.clientX, 'left'));
     document.getElementById('tap-right').addEventListener('pointerup', e => endHold(e.clientX, 'right'));
-    window.addEventListener('pointercancel', () => { isHolding = false; syncPauseUI(); });
+    window.addEventListener('pointercancel', () => { isHolding = false; });
 
     btnTogglePlay.onclick = () => {
       if (current === slides.length - 1) {
@@ -709,15 +752,20 @@
       syncPauseUI();
     };
 
-    btnPrev.onclick = () => goToSlide(current - 1, false);
-    btnNext.onclick = () => {
+    const handlePrev = () => goToSlide(current - 1, false);
+    const handleNext = () => {
       if (current === slides.length - 1) goToSlide(0, true);
       else goToSlide(current + 1, false);
     };
 
+    btnPrev.onclick = handlePrev;
+    btnNext.onclick = handleNext;
+    deskPrev.onclick = handlePrev;
+    deskNext.onclick = handleNext;
+
     document.addEventListener('keydown', e => {
-      if (e.key === 'ArrowRight') btnNext.click();
-      if (e.key === 'ArrowLeft') btnPrev.click();
+      if (e.key === 'ArrowRight') handleNext();
+      if (e.key === 'ArrowLeft') handlePrev();
       if (e.key === ' ') { e.preventDefault(); btnTogglePlay.click(); }
     });
 
@@ -728,11 +776,20 @@
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 2500);
+      setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    function getStatusCaption() {
+      return [
+        `✨ ${userName}'s Learny 2026 Study Wrap`,
+        `⏱️ ${totalHours.toFixed(1)}h studied | 🔥 ${streak}d streak | 🎯 ${pomoCount} focus sessions`,
+        `🏆 Vibe: ${persona}`,
+        `Track your 2027 journey: https://learny.study/2027`
+      ].join('\n');
     }
 
     // Generate 1080x1920 WhatsApp Status / IG Story PNG
-    function downloadWrapCard() {
+    function renderWrapCanvas() {
       const canvas = document.getElementById('export-canvas');
       const ctx = canvas.getContext('2d');
       const W = 1080, H = 1920;
@@ -818,13 +875,62 @@
       ctx.font = '900 56px Inter, sans-serif';
       ctx.fillText('learny.study/2027', W / 2, 1730);
 
-      const link = document.createElement('a');
-      link.download = `learny-wrap-${userName.toLowerCase().replace(/\s+/g, '-')}.png`;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-      showToast('Wrap card downloaded! Share to WhatsApp Status 🚀');
+      return canvas;
     }
 
+    function downloadWrapCard() {
+      const canvas = renderWrapCanvas();
+      const fileName = `learny-wrap-${userName.toLowerCase().replace(/\s+/g, '-')}.png`;
+      const link = document.createElement('a');
+      link.download = fileName;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('Wrap card downloaded!');
+    }
+
+    async function shareWhatsAppStatus() {
+      const canvas = renderWrapCanvas();
+      const caption = getStatusCaption();
+      const fileName = `learny-wrap-${userName.toLowerCase().replace(/\s+/g, '-')}.png`;
+
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+      const file = blob ? new File([blob], fileName, { type: 'image/png' }) : null;
+
+      // Direct OS share sheet (supports WhatsApp Status + image + caption on mobile PWAs)
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            title: `${userName}'s Learny 2026 Wrap`,
+            text: caption,
+            files: [file]
+          });
+          showToast('Shared to WhatsApp Status!');
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+
+      // Fallback for desktop / browsers that block file sharing: download PNG + copy caption + open WhatsApp text
+      if (blob) {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = fileName;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+
+      try {
+        await navigator.clipboard?.writeText(caption);
+      } catch (_) {}
+
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(caption)}`;
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+      showToast('PNG saved & caption copied for WhatsApp!');
+    }
+
+    document.getElementById('btn-share-whatsapp').onclick = shareWhatsAppStatus;
     document.getElementById('btn-download-card').onclick = downloadWrapCard;
     document.getElementById('btn-download-top').onclick = downloadWrapCard;
   </script>
