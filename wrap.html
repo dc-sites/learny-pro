@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0718" />
   <title>Learny 2026 Wrap — Your Study Year in Review</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -16,9 +17,23 @@
       --card: rgba(255, 255, 255, 0.06);
       --text: #ffffff;
       --muted: rgba(255, 255, 255, 0.68);
+      --app-height: 100dvh;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
 
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
@@ -26,20 +41,19 @@
                   radial-gradient(circle at 80% 80%, rgba(20,184,166,.28), transparent 45%),
                   var(--bg);
       color: var(--text);
-      min-height: 100dvh;
-      height: 100dvh;
+      min-height: var(--app-height);
+      height: var(--app-height);
       display: flex;
       align-items: center;
       justify-content: center;
-      overflow: hidden;
     }
 
     .wrap-shell {
       position: relative;
       width: 100%;
       max-width: 440px;
-      height: 100dvh;
-      max-height: 920px;
+      height: var(--app-height);
+      max-height: none;
       background: linear-gradient(165deg, rgba(25,16,52,.96), rgba(10,7,24,.99));
       overflow: hidden;
       display: flex;
@@ -467,6 +481,15 @@
   <div class="toast" id="toast">Saved!</div>
 
   <script>
+    // Stabilize Android PWA viewport height across system nav bar transitions
+    function syncViewportHeight() {
+      const h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+      document.documentElement.style.setProperty('--app-height', `${h}px`);
+    }
+    syncViewportHeight();
+    window.addEventListener('resize', syncViewportHeight);
+    window.visualViewport?.addEventListener('resize', syncViewportHeight);
+
     const THEME_MAP = {
       purple: ['#6c2bd9', '#a78bfa'],
       red: ['#ef4444', '#fca5a5'],
@@ -567,7 +590,7 @@
     document.getElementById('sum-persona').textContent = persona;
 
     // WhatsApp Status Playback Engine
-    const SLIDE_DURATION = 5500; // ms per slide
+    const SLIDE_DURATION = 5500;
     const shell = document.getElementById('wrap-shell');
     const slides = [...document.querySelectorAll('.slide')];
     const progressRow = document.getElementById('progress-row');
@@ -579,11 +602,10 @@
     const btnTogglePlay = document.getElementById('btn-toggle-play');
 
     let current = 0;
-    let progress = 0; // 0..1 for current slide
+    let progress = 0;
     let isPaused = false;
     let isHolding = false;
     let lastTick = performance.now();
-    let rafId = null;
 
     function syncPauseUI() {
       const pausedState = isPaused || isHolding;
@@ -629,10 +651,10 @@
         renderProgressBars();
       }
 
-      rafId = requestAnimationFrame(loop);
+      requestAnimationFrame(loop);
     }
 
-    // Hold-to-pause (touch & mouse)
+    // Hold-to-pause (touch & mouse) + tap left/right + swipe
     const slidesEl = document.getElementById('slides');
     let holdStartX = 0;
     let holdStartTime = 0;
@@ -664,7 +686,6 @@
         return;
       }
 
-      // Quick tap (<260ms without drag) skips left/right like WhatsApp Status
       if (!movedDuringHold && elapsed < 260 && side) {
         if (side === 'left' && current > 0) goToSlide(current - 1, false);
         if (side === 'right' && current < slides.length - 1) goToSlide(current + 1, false);
@@ -701,9 +722,8 @@
     });
 
     goToSlide(0, true);
-    rafId = requestAnimationFrame(loop);
+    requestAnimationFrame(loop);
 
-    // Toast helper
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
