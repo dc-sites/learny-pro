@@ -18,7 +18,7 @@
       --muted: rgba(255, 255, 255, 0.68);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
 
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
@@ -27,39 +27,46 @@
                   var(--bg);
       color: var(--text);
       min-height: 100dvh;
+      height: 100dvh;
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      padding: 18px;
     }
 
     .wrap-shell {
       position: relative;
       width: 100%;
-      max-width: 390px;
-      height: min(82dvh, 660px);
-      background: linear-gradient(165deg, rgba(25,16,52,.95), rgba(10,7,24,.98));
-      border: 1px solid rgba(255,255,255,.14);
-      border-radius: 26px;
+      max-width: 440px;
+      height: 100dvh;
+      max-height: 920px;
+      background: linear-gradient(165deg, rgba(25,16,52,.96), rgba(10,7,24,.99));
       overflow: hidden;
-      box-shadow: 0 24px 70px rgba(0,0,0,.65);
       display: flex;
       flex-direction: column;
+    }
+
+    @media (min-width: 601px) {
+      .wrap-shell {
+        height: min(92dvh, 780px);
+        border: 1px solid rgba(255,255,255,.14);
+        border-radius: 28px;
+        box-shadow: 0 28px 80px rgba(0,0,0,.65);
+      }
     }
 
     /* Progress bars */
     .progress-row {
       display: flex;
       gap: 6px;
-      padding: 14px 16px 8px;
-      z-index: 20;
+      padding: max(12px, env(safe-area-inset-top)) 14px 8px;
+      z-index: 30;
     }
     .progress-seg {
       flex: 1;
       height: 3.5px;
       border-radius: 99px;
-      background: rgba(255,255,255,.18);
+      background: rgba(255,255,255,.2);
       overflow: hidden;
     }
     .progress-fill {
@@ -67,18 +74,16 @@
       width: 0%;
       background: linear-gradient(90deg, var(--primary-light), var(--accent));
       border-radius: 99px;
-      transition: width .25s ease;
+      transition: none;
     }
-    .progress-seg.done .progress-fill,
-    .progress-seg.active .progress-fill { width: 100%; }
 
     /* Top bar */
     .top-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 4px 16px 10px;
-      z-index: 20;
+      padding: 4px 14px 10px;
+      z-index: 30;
     }
     .brand {
       display: flex;
@@ -93,19 +98,33 @@
       background: linear-gradient(135deg, var(--primary-light), var(--accent));
       box-shadow: 0 0 12px var(--primary-light);
     }
+    .pause-badge {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: rgba(0,0,0,.45);
+      border: 1px solid rgba(255,255,255,.22);
+      color: #fff;
+    }
+    .wrap-shell.paused .pause-badge { display: inline-flex; }
+
     .top-actions { display: flex; gap: 8px; }
     .icon-btn {
-      width: 32px; height: 32px;
+      width: 34px; height: 34px;
       border-radius: 50%;
-      border: 1px solid rgba(255,255,255,.14);
-      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.08);
       color: #fff;
       cursor: pointer;
       display: grid; place-items: center;
       font-size: 13px;
       text-decoration: none;
     }
-    .icon-btn:hover { background: rgba(255,255,255,.14); }
+    .icon-btn:active { transform: scale(.94); }
 
     /* Slides */
     .slides {
@@ -114,23 +133,36 @@
       overflow: hidden;
       touch-action: pan-y;
     }
+    .tap-zones {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: 32% 68%;
+      z-index: 15;
+    }
+    .tap-left, .tap-right { height: 100%; cursor: pointer; }
+
     .slide {
       position: absolute;
       inset: 0;
-      padding: 14px 22px 84px;
+      padding: 18px 24px 96px;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       text-align: center;
       opacity: 0;
-      transform: translateY(20px) scale(.97);
+      transform: translateY(20px) scale(.98);
       pointer-events: none;
-      transition: opacity .4s ease, transform .4s cubic-bezier(.22,1,.36,1);
+      transition: opacity .35s ease, transform .35s cubic-bezier(.22,1,.36,1);
+      z-index: 10;
     }
     .slide.active {
       opacity: 1;
       transform: translateY(0) scale(1);
+    }
+    .slide[data-slide="5"].active {
+      z-index: 22;
       pointer-events: auto;
     }
 
@@ -138,7 +170,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 5px 12px;
+      padding: 6px 14px;
       border-radius: 99px;
       font-size: 11px;
       font-weight: 700;
@@ -147,20 +179,20 @@
       background: rgba(167,139,250,.16);
       border: 1px solid rgba(167,139,250,.35);
       color: var(--primary-light);
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
 
     .avatar {
-      width: 82px; height: 82px;
+      width: 92px; height: 92px;
       border-radius: 50%;
       object-fit: cover;
       border: 3px solid var(--primary-light);
-      box-shadow: 0 0 28px rgba(108,43,217,.5);
-      margin-bottom: 14px;
+      box-shadow: 0 0 32px rgba(108,43,217,.55);
+      margin-bottom: 16px;
     }
 
     h1 {
-      font-size: 26px;
+      font-size: 29px;
       font-weight: 900;
       line-height: 1.15;
       margin-bottom: 8px;
@@ -169,19 +201,19 @@
       -webkit-text-fill-color: transparent;
     }
     h2 {
-      font-size: 20px;
+      font-size: 22px;
       font-weight: 800;
       margin-bottom: 6px;
     }
     p.sub {
       color: var(--muted);
-      font-size: 13px;
-      line-height: 1.45;
-      max-width: 280px;
+      font-size: 14px;
+      line-height: 1.48;
+      max-width: 300px;
     }
 
     .big-stat {
-      font-size: 56px;
+      font-size: 64px;
       font-weight: 900;
       line-height: 1;
       letter-spacing: -2px;
@@ -191,7 +223,7 @@
       margin: 8px 0 6px;
     }
     .stat-unit {
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 700;
       color: var(--primary-light);
       margin-bottom: 12px;
@@ -201,46 +233,41 @@
     .stat-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 11px;
       width: 100%;
-      margin-top: 14px;
+      margin-top: 16px;
     }
     .mini-card {
       background: var(--card);
-      border: 1px solid rgba(255,255,255,.1);
-      border-radius: 16px;
-      padding: 12px 10px;
+      border: 1px solid rgba(255,255,255,.11);
+      border-radius: 18px;
+      padding: 14px 10px;
     }
-    .mini-val {
-      font-size: 20px;
-      font-weight: 800;
-      color: #fff;
-    }
+    .mini-val { font-size: 22px; font-weight: 800; color: #fff; }
     .mini-lbl {
       font-size: 10px;
       color: var(--muted);
-      margin-top: 3px;
+      margin-top: 4px;
       text-transform: uppercase;
       letter-spacing: .5px;
     }
 
-    /* Summary Card Preview */
     .summary-box {
       width: 100%;
-      background: linear-gradient(145deg, rgba(108,43,217,.35), rgba(20,184,166,.22));
+      background: linear-gradient(145deg, rgba(108,43,217,.36), rgba(20,184,166,.22));
       border: 1px solid rgba(255,255,255,.2);
-      border-radius: 18px;
-      padding: 14px 16px;
+      border-radius: 20px;
+      padding: 16px 18px;
       text-align: left;
-      margin: 10px 0 14px;
+      margin: 12px 0 16px;
     }
     .summary-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 6px 0;
+      padding: 7px 0;
       border-bottom: 1px solid rgba(255,255,255,.1);
-      font-size: 13px;
+      font-size: 13.5px;
     }
     .summary-row:last-child { border-bottom: none; }
     .summary-row span:first-child { color: var(--muted); }
@@ -250,54 +277,54 @@
     .bottom-bar {
       position: absolute;
       bottom: 0; left: 0; right: 0;
-      padding: 12px 16px 16px;
+      padding: 12px 16px max(18px, env(safe-area-inset-bottom));
       display: flex;
-      gap: 8px;
+      gap: 9px;
       align-items: center;
       justify-content: space-between;
-      background: linear-gradient(to top, rgba(10,7,24,.97) 60%, transparent);
-      z-index: 20;
+      background: linear-gradient(to top, rgba(10,7,24,.97) 62%, transparent);
+      z-index: 30;
     }
     .btn {
       flex: 1;
       border: none;
-      border-radius: 13px;
-      padding: 11px 14px;
+      border-radius: 14px;
+      padding: 12px 16px;
       font-weight: 700;
-      font-size: 13px;
+      font-size: 14px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
+      gap: 8px;
       transition: transform .15s ease, opacity .15s ease;
     }
     .btn:active { transform: scale(.97); }
     .btn-primary {
       background: linear-gradient(135deg, var(--primary), var(--accent));
       color: #fff;
-      box-shadow: 0 8px 22px rgba(108,43,217,.45);
+      box-shadow: 0 8px 24px rgba(108,43,217,.45);
     }
     .btn-secondary {
       background: rgba(255,255,255,.1);
       color: #fff;
-      border: 1px solid rgba(255,255,255,.14);
+      border: 1px solid rgba(255,255,255,.15);
       flex: 0 0 auto;
-      padding: 11px 14px;
+      padding: 12px 15px;
     }
     .btn:disabled { opacity: .35; cursor: not-allowed; }
 
     .toast {
       position: fixed;
-      bottom: max(18px, env(safe-area-inset-bottom));
+      bottom: max(22px, env(safe-area-inset-bottom));
       left: 50%;
       transform: translateX(-50%) translateY(80px);
       background: #1e1b4b;
       border: 1px solid rgba(167,139,250,.4);
       color: #fff;
-      padding: 9px 16px;
+      padding: 10px 18px;
       border-radius: 99px;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 600;
       opacity: 0;
       transition: all .3s ease;
@@ -306,63 +333,38 @@
     }
     .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
 
-    /* Hidden canvas for PNG export */
     #export-canvas { display: none; }
-
-    /* Compact floating story card on phones */
-    @media (max-width: 600px) {
-      body {
-        padding: 16px;
-      }
-
-      .wrap-shell {
-        width: calc(100vw - 32px);
-        max-width: 360px;
-        height: min(76dvh, 580px);
-        border-radius: 24px;
-      }
-
-      .slide {
-        padding: 10px 18px 78px;
-      }
-
-      .big-stat {
-        font-size: clamp(46px, 13vw, 56px);
-      }
-
-      h1 {
-        font-size: clamp(22px, 6.5vw, 26px);
-      }
-
-      .avatar {
-        width: 72px;
-        height: 72px;
-      }
-    }
   </style>
 </head>
 <body>
-  <div class="wrap-shell">
+  <div class="wrap-shell" id="wrap-shell">
     <div class="progress-row" id="progress-row"></div>
 
     <div class="top-bar">
       <div class="brand">
         <span class="brand-dot"></span>
         <span>LEARNY.STUDY <span style="opacity:.6">WRAP</span></span>
+        <span class="pause-badge" id="pause-badge"><i class="fa fa-pause"></i> Paused</span>
       </div>
       <div class="top-actions">
+        <button class="icon-btn" id="btn-toggle-play" title="Pause / Resume"><i class="fa fa-pause"></i></button>
         <button class="icon-btn" id="btn-download-top" title="Save Status Image"><i class="fa fa-download"></i></button>
         <a class="icon-btn" href="index.html" title="Back to Dashboard"><i class="fa fa-times"></i></a>
       </div>
     </div>
 
     <div class="slides" id="slides">
+      <div class="tap-zones">
+        <div class="tap-left" id="tap-left" aria-label="Previous slide"></div>
+        <div class="tap-right" id="tap-right" aria-label="Next slide"></div>
+      </div>
+
       <!-- Slide 1: Intro -->
       <section class="slide active" data-slide="0">
         <span class="pill"><i class="fa fa-sparkles"></i> 2026 Study Wrap</span>
         <img id="wrap-avatar" class="avatar" src="" alt="Profile" />
         <h1 id="wrap-intro-title">Ready for your Wrap?</h1>
-        <p class="sub" id="wrap-intro-sub">Let's look back at the hours, focus sessions, and wins you logged on Learny.</p>
+        <p class="sub" id="wrap-intro-sub">Hold anywhere to pause • Tap sides to skip</p>
       </section>
 
       <!-- Slide 2: Total Hours -->
@@ -507,7 +509,6 @@
     const tasksDone = (data.tasks || []).filter(t => t.done).length;
     const streak = Number(data.streak) || 0;
 
-    // Marks stats
     const marks = Array.isArray(data.marks) ? data.marks : [];
     let avgMark = '—';
     let topSubject = '—';
@@ -517,7 +518,6 @@
       topSubject = bestMark.s || '—';
     }
 
-    // Persona
     let persona = 'Rising Scholar';
     let personaDesc = 'You started building the habit—2027 is yours to level up.';
     if (totalHours >= 100 || pomoCount >= 50) {
@@ -566,56 +566,142 @@
     document.getElementById('sum-tasks').textContent = tasksDone;
     document.getElementById('sum-persona').textContent = persona;
 
-    // Slide Navigation
+    // WhatsApp Status Playback Engine
+    const SLIDE_DURATION = 5500; // ms per slide
+    const shell = document.getElementById('wrap-shell');
     const slides = [...document.querySelectorAll('.slide')];
     const progressRow = document.getElementById('progress-row');
     progressRow.innerHTML = slides.map(() => `<div class="progress-seg"><div class="progress-fill"></div></div>`).join('');
-    const segs = [...progressRow.querySelectorAll('.progress-seg')];
+    const fills = [...progressRow.querySelectorAll('.progress-fill')];
 
-    let current = 0;
     const btnPrev = document.getElementById('btn-prev');
     const btnNext = document.getElementById('btn-next');
+    const btnTogglePlay = document.getElementById('btn-toggle-play');
 
-    function showSlide(idx) {
+    let current = 0;
+    let progress = 0; // 0..1 for current slide
+    let isPaused = false;
+    let isHolding = false;
+    let lastTick = performance.now();
+    let rafId = null;
+
+    function syncPauseUI() {
+      const pausedState = isPaused || isHolding;
+      shell.classList.toggle('paused', pausedState);
+      btnTogglePlay.innerHTML = isPaused ? '<i class="fa fa-play"></i>' : '<i class="fa fa-pause"></i>';
+    }
+
+    function renderProgressBars() {
+      fills.forEach((fill, i) => {
+        if (i < current) fill.style.width = '100%';
+        else if (i === current) fill.style.width = `${(progress * 100).toFixed(2)}%`;
+        else fill.style.width = '0%';
+      });
+    }
+
+    function goToSlide(idx, resetAutoPlay = true) {
       current = Math.max(0, Math.min(slides.length - 1, idx));
+      progress = 0;
       slides.forEach((s, i) => s.classList.toggle('active', i === current));
-      segs.forEach((seg, i) => seg.classList.toggle('active', i <= current));
       btnPrev.disabled = current === 0;
       btnNext.innerHTML = current === slides.length - 1
         ? '<i class="fa fa-rotate-right"></i> Replay'
         : 'Next <i class="fa fa-chevron-right"></i>';
+      if (resetAutoPlay) isPaused = false;
+      syncPauseUI();
+      renderProgressBars();
     }
 
-    btnPrev.onclick = () => showSlide(current - 1);
+    function loop(now) {
+      const dt = now - lastTick;
+      lastTick = now;
+
+      const isLastSlide = current === slides.length - 1;
+      if (!isPaused && !isHolding && !isLastSlide) {
+        progress += dt / SLIDE_DURATION;
+        if (progress >= 1) {
+          goToSlide(current + 1, false);
+        } else {
+          renderProgressBars();
+        }
+      } else if (isLastSlide) {
+        progress = 1;
+        renderProgressBars();
+      }
+
+      rafId = requestAnimationFrame(loop);
+    }
+
+    // Hold-to-pause (touch & mouse)
+    const slidesEl = document.getElementById('slides');
+    let holdStartX = 0;
+    let holdStartTime = 0;
+    let movedDuringHold = false;
+
+    function startHold(x) {
+      isHolding = true;
+      holdStartX = x;
+      holdStartTime = performance.now();
+      movedDuringHold = false;
+      syncPauseUI();
+    }
+
+    function moveHold(x) {
+      if (!isHolding) return;
+      if (Math.abs(x - holdStartX) > 35) movedDuringHold = true;
+    }
+
+    function endHold(endX, side) {
+      if (!isHolding) return;
+      const elapsed = performance.now() - holdStartTime;
+      const dx = holdStartX - endX;
+      isHolding = false;
+      syncPauseUI();
+
+      if (Math.abs(dx) > 45) {
+        if (dx > 0 && current < slides.length - 1) goToSlide(current + 1, false);
+        else if (dx < 0 && current > 0) goToSlide(current - 1, false);
+        return;
+      }
+
+      // Quick tap (<260ms without drag) skips left/right like WhatsApp Status
+      if (!movedDuringHold && elapsed < 260 && side) {
+        if (side === 'left' && current > 0) goToSlide(current - 1, false);
+        if (side === 'right' && current < slides.length - 1) goToSlide(current + 1, false);
+      }
+    }
+
+    document.getElementById('tap-left').addEventListener('pointerdown', e => startHold(e.clientX));
+    document.getElementById('tap-right').addEventListener('pointerdown', e => startHold(e.clientX));
+    slidesEl.addEventListener('pointermove', e => moveHold(e.clientX));
+
+    document.getElementById('tap-left').addEventListener('pointerup', e => endHold(e.clientX, 'left'));
+    document.getElementById('tap-right').addEventListener('pointerup', e => endHold(e.clientX, 'right'));
+    window.addEventListener('pointercancel', () => { isHolding = false; syncPauseUI(); });
+
+    btnTogglePlay.onclick = () => {
+      if (current === slides.length - 1) {
+        goToSlide(0, true);
+        return;
+      }
+      isPaused = !isPaused;
+      syncPauseUI();
+    };
+
+    btnPrev.onclick = () => goToSlide(current - 1, false);
     btnNext.onclick = () => {
-      if (current === slides.length - 1) showSlide(0);
-      else showSlide(current + 1);
+      if (current === slides.length - 1) goToSlide(0, true);
+      else goToSlide(current + 1, false);
     };
 
     document.addEventListener('keydown', e => {
       if (e.key === 'ArrowRight') btnNext.click();
       if (e.key === 'ArrowLeft') btnPrev.click();
+      if (e.key === ' ') { e.preventDefault(); btnTogglePlay.click(); }
     });
 
-    // Mobile touch swipe navigation
-    const slidesEl = document.getElementById('slides');
-    let touchStartX = 0;
-    let touchEndX = 0;
-
-    slidesEl.addEventListener('touchstart', e => {
-      touchStartX = e.changedTouches[0].screenX;
-    }, { passive: true });
-
-    slidesEl.addEventListener('touchend', e => {
-      touchEndX = e.changedTouches[0].screenX;
-      const diff = touchStartX - touchEndX;
-      if (Math.abs(diff) > 45) {
-        if (diff > 0 && current < slides.length - 1) showSlide(current + 1);
-        else if (diff < 0 && current > 0) showSlide(current - 1);
-      }
-    }, { passive: true });
-
-    showSlide(0);
+    goToSlide(0, true);
+    rafId = requestAnimationFrame(loop);
 
     // Toast helper
     function showToast(msg) {
