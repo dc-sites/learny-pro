@@ -3047,3 +3047,99 @@ CONVERTER NEW LAYOUT - Button below first input
         transform: translateY(110vh) rotate(360deg);
     }
 }
+
+/* ========================================
+   2026 WRAP BANNER
+======================================== */
+.wrap-banner {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius);
+  padding: 18px 22px;
+  background: linear-gradient(125deg, rgba(108, 43, 217, 0.28), rgba(20, 184, 166, 0.18) 55%, var(--bg-card) 100%);
+  border: 1px solid rgba(167, 139, 250, 0.35);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+}
+
+.wrap-banner:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow);
+  border-color: var(--primary-light);
+}
+
+.wrap-banner-glow {
+  position: absolute;
+  top: -45px;
+  right: -45px;
+  width: 170px;
+  height: 170px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(20, 184, 166, 0.35), transparent 70%);
+  pointer-events: none;
+}
+
+.wrap-banner-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.wrap-banner-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  color: var(--primary-light);
+  margin-bottom: 5px;
+}
+
+.wrap-banner-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-bright);
+  line-height: 1.25;
+  margin-bottom: 3px;
+}
+
+.wrap-banner-sub {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.wrap-banner-cta {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, var(--primary), #14b8a6);
+  box-shadow: 0 6px 18px rgba(108, 43, 217, 0.35);
+}
+
+body.light .wrap-banner {
+  background: linear-gradient(125deg, rgba(108, 43, 217, 0.12), rgba(20, 184, 166, 0.12) 55%, #ffffff 100%);
+  border-color: rgba(108, 43, 217, 0.25);
+}
+
+@media (max-width: 600px) {
+  .wrap-banner-content {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .wrap-banner-cta {
+    width: 100%;
+    justify-content: center;
+  }
+}
