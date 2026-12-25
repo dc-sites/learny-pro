@@ -393,7 +393,7 @@
       const enterBtn = document.getElementById('premium-btn-enter');
       const msgEl = document.getElementById('premium-msg');
 
-      if (localStorage.getItem('learny_premium_verified') === 'true') return;
+      if (!overlay || localStorage.getItem('learny_premium_verified') === 'true') return;
 
       document.body.style.overflow = 'hidden';
       overlay.style.display = 'flex';
@@ -462,14 +462,17 @@
     </script>
 
     <script>
-      (function () {
+      document.addEventListener('DOMContentLoaded', function () {
         try {
-          const d = JSON.parse(localStorage.getItem('learny_data') || '{}');
-          const hours = (Array.isArray(d.timeLogs) ? d.timeLogs : [])
-            .reduce((sum, l) => sum + (Number(l.hours) || 0), 0);
+          const raw = localStorage.getItem('learny_data');
+          if (!raw) return;
+          const d = JSON.parse(raw);
+
+          const logs = Array.isArray(d.timeLogs) ? d.timeLogs : [];
+          const hours = logs.reduce((sum, l) => sum + (Number(l && l.hours) || 0), 0);
           const streak = Number(d.streak) || 0;
-          const pomos = (Array.isArray(d.pomodoroSessions) ? d.pomodoroSessions : [])
-            .filter(s => s.mode === 'work').length;
+          const sessions = Array.isArray(d.pomodoroSessions) ? d.pomodoroSessions : [];
+          const pomos = sessions.filter(s => s && s.mode === 'work').length;
 
           const elHours = document.getElementById('wb-hours');
           const elStreak = document.getElementById('wb-streak');
@@ -477,8 +480,10 @@
           if (elHours) elHours.textContent = `${hours.toFixed(1)}h logged`;
           if (elStreak) elStreak.textContent = `${streak}d streak`;
           if (elPomo) elPomo.textContent = `${pomos} sessions`;
-        } catch (_) {}
-      })();
+        } catch (e) {
+          console.warn('Wrap banner stats skipped:', e);
+        }
+      });
     </script>
 
     <div id="popup-ad-container"></div>
