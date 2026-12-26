@@ -3161,12 +3161,12 @@ body.light .wrap-banner {
     background: linear-gradient(135deg, #ef4444, #dc2626);
     border-radius: 10px;
     box-shadow: 0 2px 8px rgba(239, 68, 68, 0.4);
-    animation: newBadgePulse 2s ease-in-out infinite;
+    animation: newBadgesPulse 2s ease-in-out infinite;
     position: relative;
     flex-shrink: 0;
 }
 
-@keyframes newBadgePulse {
+@keyframes newBadgesPulse {
     0%, 100% {
         transform: scale(1);
         box-shadow: 0 2px 8px rgba(239, 68, 68, 0.4);
